@@ -1,296 +1,174 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>محلل الشطرنج</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#eef0f3;--card:#fff;--ink:#1b2330;--mute:#5d6878;--line:#d5dae1;--acc:#2f5d8a;
---brilliant:#13a3a0;--great:#4a7bd0;--best:#3d9a54;--good:#7aa05a;--inacc:#d1a21f;--mistake:#df8330;--blunder:#c2413b}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12171f;--card:#1b222d;--ink:#e8ecf2;--mute:#97a3b4;--line:#2e3846;--acc:#7fb0e0}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif;line-height:1.7;padding:env(safe-area-inset-top,0) 16px 40px}
-main{max-width:880px;margin:0 auto}
-h1{font-size:2rem;font-weight:800;margin:28px 0 4px}
-p.sub{color:var(--mute);margin:0 0 20px}
-.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-textarea,input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
-textarea{min-height:76px;direction:ltr;text-align:left}
-input{direction:ltr;text-align:left}
-.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}.row>label{flex:1;min-width:140px;font-size:.9rem;color:var(--mute)}
-button{font:inherit;font-weight:600;background:var(--acc);color:#fff;border:0;border-radius:6px;padding:10px 22px;cursor:pointer;margin-top:12px}
-button:disabled{opacity:.5;cursor:wait}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#status{color:var(--mute);margin:8px 0;min-height:1.6em}
-.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pl{border:1px solid var(--line);border-radius:8px;padding:10px 14px}
-.pl b{display:block;direction:ltr;text-align:right}
-.big{font-size:2.4rem;font-weight:800;line-height:1.1}
-.mute{color:var(--mute);font-size:.88rem}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.95rem}
-td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center}
-th:first-child,td:first-child{text-align:right}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px}
-svg.graph{width:100%;height:150px;display:block;margin-top:10px}
-.scroll{overflow-x:auto}
-.notable{direction:ltr;text-align:left;font-size:.92rem;margin:4px 0}
-.tag{font-weight:600;margin-inline-end:6px}
-details{margin-top:8px}summary{cursor:pointer;font-weight:600}
-.err{color:var(--blunder);font-weight:600}
-.viewer{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
-.bd{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,360px);aspect-ratio:1;direction:ltr;border-radius:6px;overflow:hidden}
-.sq{display:flex;align-items:center;justify-content:center;font-size:clamp(22px,6vw,34px);line-height:1}
-.sq.l{background:#dfe6ee}.sq.d{background:#6f8aa6}.sq.hl{box-shadow:inset 0 0 0 40px rgba(240,200,40,.5)}
-.pw{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 1px #000}.pb{color:#111}
-.nav{display:flex;gap:8px;align-items:center;margin-top:8px}
-.ml{flex:1;min-width:200px;max-height:372px;overflow:auto;direction:ltr;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
-.mv{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:2px 8px;margin:0;font-size:.9rem;border-radius:5px;font-weight:400}
-.mv.on{background:var(--acc);color:#fff}.num{color:var(--mute);font-size:.85rem;align-self:center;margin-inline-start:4px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُكمِّل جيميناي التلقائي — Gemini Auto-Continue</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2c313c;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --primary: #1a73e8;
+      --primary-hover: #1b66c9;
+      --accent: #34a853;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2234 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .container {
+      width: 100%;
+      max-width: 640px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      color: #fff;
+    }
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+    .drag-box {
+      background: #12151b;
+      border: 2px dashed #3c4456;
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .drag-hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .bookmarklet-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #1a73e8, #4285f4);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 14px 26px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(26, 115, 232, 0.4);
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .bookmarklet-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(26, 115, 232, 0.55);
+    }
+    .bookmarklet-btn:active {
+      cursor: grabbing;
+    }
+    .copy-row {
+      margin-top: 14px;
+    }
+    .copy-btn {
+      background: #282c36;
+      color: var(--text);
+      border: 1px solid #3c4043;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .copy-btn:hover {
+      background: #333845;
+    }
+    .steps {
+      margin: 0;
+      padding-right: 20px;
+      line-height: 1.9;
+      font-size: 14px;
+      color: #d2d6dc;
+    }
+    .steps li {
+      margin-bottom: 6px;
+    }
+    code {
+      background: #101218;
+      border: 1px solid #2c313c;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      color: #8ab4f8;
+      direction: ltr;
+      display: inline-block;
+    }
+    .note {
+      margin-top: 20px;
+      padding: 12px 14px;
+      background: rgba(52, 168, 83, 0.1);
+      border: 1px solid rgba(52, 168, 83, 0.3);
+      border-radius: 10px;
+      font-size: 13px;
+      color: #a8dab5;
+      line-height: 1.6;
+    }
+  </style>
 </head>
 <body>
-<main>
-<h1>محلل الشطرنج</h1>
-<p class="sub">الصق رابط حسابك على chess.com أو رابط لعبة أو PGN، والتحليل يتم بـ Stockfish داخل متصفحك.</p>
-<div class="panel">
-  <textarea id="inp" placeholder="https://www.chess.com/member/username&#10;https://www.chess.com/game/live/123456789&#10;أو PGN كامل"></textarea>
-  <div class="row">
-    <label>اسم المستخدم (مطلوب لرابط اللعبة أحياناً)<input id="usr" placeholder="username"></label>
-    <label>عدد الألعاب (للحساب)<select id="cnt"><option>3</option><option selected>5</option><option>10</option><option>20</option></select></label>
-    <label>عمق التحليل<select id="dep"><option value="10">10 (سريع)</option><option value="12" selected>12 (متوازن)</option><option value="14">14 (دقيق)</option><option value="16">16 (أدق وأبطأ)</option></select></label>
+  <div class="container">
+    <h1>⚡ مُكمِّل جيميناي التلقائي</h1>
+    <p class="subtitle">
+      أداة خفيفة تشتغل مباشرة داخل موقع Gemini بدون تثبيت أي إضافات من <code>chrome://extensions</code> — تراقب رد Gemini وتبعت «كمل» تلقائياً بمجرد انتهائه.
+    </p>
+
+    <div class="drag-box">
+      <div class="drag-hint">اسحب الزر الأزرق ده وأفلته في شريط المفضلة (Bookmarks Bar) فوق في المتصفح:</div>
+      <a id="bm-link" class="bookmarklet-btn" href="javascript:(()%20=&gt;%20{%20&quot;use%20strict&quot;;%20const%20PANEL_ID%20=%20&quot;gac-bm-panel&quot;;%20const%20existing%20=%20document.getElementById(PANEL_ID);%20if%20(existing)%20{%20existing.style.display%20=%20existing.style.display%20===%20&quot;none&quot;%20?%20&quot;block&quot;%20:%20&quot;none&quot;;%20return;%20}%20const%20LS_KEY%20=%20&quot;gac_bm_settings_v1&quot;;%20let%20cfg%20=%20{%20promptText:%20&quot;%D9%83%D9%85%D9%84&quot;,%20maxLoops:%205,%20delaySeconds:%203,%20stopKeyword:%20&quot;&quot;%20};%20try%20{%20const%20saved%20=%20JSON.parse(localStorage.getItem(LS_KEY)%20||%20&quot;null&quot;);%20if%20(saved%20&amp;&amp;%20typeof%20saved%20===%20&quot;object&quot;)%20cfg%20=%20Object.assign(cfg,%20saved);%20}%20catch%20(_)%20{}%20let%20isRunning%20=%20false;%20let%20sentCount%20=%200;%20let%20state%20=%20&quot;IDLE&quot;;%20let%20lastSnap%20=%20&quot;&quot;;%20let%20stableSince%20=%200;%20let%20waitStart%20=%200;%20let%20timer%20=%20null;%20function%20saveCfg()%20{%20try%20{%20localStorage.setItem(LS_KEY,%20JSON.stringify(cfg));%20}%20catch%20(_)%20{}%20}%20function%20getInputBox()%20{%20const%20sels%20=%20[%20&#x27;rich-textarea%20div.ql-editor[contenteditable=&quot;true&quot;]&#x27;,%20&#x27;div.ql-editor[contenteditable=&quot;true&quot;]&#x27;,%20&#x27;div[contenteditable=&quot;true&quot;][role=&quot;textbox&quot;]&#x27;,%20&#x27;textarea[aria-label]&#x27;%20];%20for%20(const%20s%20of%20sels)%20{%20const%20el%20=%20document.querySelector(s);%20if%20(el%20&amp;&amp;%20el.offsetParent%20!==%20null)%20return%20el;%20}%20return%20null;%20}%20function%20getStopBtn()%20{%20const%20sels%20=%20[%20&#x27;button[aria-label*=&quot;Stop&quot;]&#x27;,%20&#x27;button[aria-label*=&quot;%D8%A5%D9%8A%D9%82%D8%A7%D9%81&quot;]&#x27;,%20&#x27;button[aria-label*=&quot;%D8%A7%D9%8A%D9%82%D8%A7%D9%81&quot;]&#x27;,%20&#x27;button[mattooltip*=&quot;Stop&quot;]&#x27;,%20&#x27;button[mattooltip*=&quot;%D8%A5%D9%8A%D9%82%D8%A7%D9%81&quot;]&#x27;,%20&#x27;button.stop-button&#x27;,%20&#x27;button.send-button.stop&#x27;,%20&#x27;button[data-test-id=&quot;stop-button&quot;]&#x27;%20];%20for%20(const%20s%20of%20sels)%20{%20const%20b%20=%20document.querySelector(s);%20if%20(b%20&amp;&amp;%20b.offsetParent%20!==%20null%20&amp;&amp;%20!b.disabled)%20return%20b;%20}%20const%20icons%20=%20document.querySelectorAll(&#x27;button%20mat-icon,%20button%20.google-symbols&#x27;);%20for%20(const%20ic%20of%20icons)%20{%20const%20n%20=%20(ic.getAttribute(&quot;fonticon&quot;)%20||%20ic.textContent%20||%20&quot;&quot;).trim().toLowerCase();%20if%20(n%20===%20&quot;stop&quot;%20||%20n%20===%20&quot;stop_circle&quot;)%20{%20const%20b%20=%20ic.closest(&quot;button&quot;);%20if%20(b%20&amp;&amp;%20b.offsetParent%20!==%20null%20&amp;&amp;%20!b.disabled)%20return%20b;%20}%20}%20return%20null;%20}%20function%20getSendBtn()%20{%20const%20sels%20=%20[%20&#x27;button.send-button:not(.stop)&#x27;,%20&#x27;button[aria-label=&quot;Send%20message&quot;]&#x27;,%20&#x27;button[aria-label*=&quot;Send&quot;]&#x27;,%20&#x27;button[aria-label*=&quot;%D8%A5%D8%B1%D8%B3%D8%A7%D9%84&quot;]&#x27;,%20&#x27;button[aria-label*=&quot;%D8%A7%D8%B1%D8%B3%D8%A7%D9%84&quot;]&#x27;,%20&#x27;button[data-test-id=&quot;send-button&quot;]&#x27;,%20&#x27;button[mattooltip*=&quot;Send&quot;]&#x27;,%20&#x27;button[mattooltip*=&quot;%D8%A5%D8%B1%D8%B3%D8%A7%D9%84&quot;]&#x27;%20];%20for%20(const%20s%20of%20sels)%20{%20const%20b%20=%20document.querySelector(s);%20if%20(b%20&amp;&amp;%20b.offsetParent%20!==%20null)%20return%20b;%20}%20return%20null;%20}%20function%20getLatestText()%20{%20const%20els%20=%20document.querySelectorAll(&#x27;model-response,%20.model-response-text,%20message-content,%20[data-message-author-role=&quot;model&quot;]&#x27;);%20if%20(!els.length)%20return%20&quot;&quot;;%20const%20last%20=%20els[els.length%20-%201];%20return%20(last.innerText%20||%20last.textContent%20||%20&quot;&quot;).trim();%20}%20function%20isBusy()%20{%20if%20(getStopBtn())%20return%20true;%20const%20b%20=%20document.querySelector(&#x27;model-response[aria-busy=&quot;true&quot;],%20[aria-busy=&quot;true&quot;].response-container,%20.loading-indicator,%20.response-streaming&#x27;);%20return%20Boolean(b%20&amp;&amp;%20b.offsetParent%20!==%20null);%20}%20function%20setInputText(el,%20text)%20{%20el.focus();%20if%20(el.tagName%20===%20&quot;TEXTAREA&quot;%20||%20el.tagName%20===%20&quot;INPUT&quot;)%20{%20el.value%20=%20text;%20el.dispatchEvent(new%20Event(&quot;input&quot;,%20{%20bubbles:%20true%20}));%20el.dispatchEvent(new%20Event(&quot;change&quot;,%20{%20bubbles:%20true%20}));%20return;%20}%20try%20{%20const%20sel%20=%20window.getSelection();%20const%20range%20=%20document.createRange();%20range.selectNodeContents(el);%20sel.removeAllRanges();%20sel.addRange(range);%20document.execCommand(&quot;delete&quot;,%20false,%20null);%20document.execCommand(&quot;insertText&quot;,%20false,%20text);%20}%20catch%20(_)%20{}%20if%20(!(el.innerText%20||%20&quot;&quot;).trim())%20{%20el.textContent%20=%20text;%20el.dispatchEvent(new%20InputEvent(&quot;input&quot;,%20{%20bubbles:%20true,%20cancelable:%20true,%20inputType:%20&quot;insertText&quot;,%20data:%20text%20}));%20}%20}%20function%20sendContinue()%20{%20const%20input%20=%20getInputBox();%20if%20(!input)%20{%20setStatus(&quot;%D8%AA%D8%B9%D8%B0%D8%B1%20%D8%A7%D9%84%D8%B9%D8%AB%D9%88%D8%B1%20%D8%B9%D9%84%D9%89%20%D9%85%D8%B1%D8%A8%D8%B9%20%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8%D8%A9&quot;,%20&quot;idle&quot;);%20return%20false;%20}%20const%20msg%20=%20(cfg.promptText%20||%20&quot;%D9%83%D9%85%D9%84&quot;).trim();%20if%20(!msg)%20return%20false;%20setInputText(input,%20msg);%20setTimeout(()%20=&gt;%20{%20const%20sb%20=%20getSendBtn();%20if%20(sb%20&amp;&amp;%20!sb.disabled%20&amp;&amp;%20sb.getAttribute(&quot;aria-disabled&quot;)%20!==%20&quot;true&quot;)%20{%20sb.click();%20}%20else%20{%20input.dispatchEvent(new%20KeyboardEvent(&quot;keydown&quot;,%20{%20key:%20&quot;Enter&quot;,%20code:%20&quot;Enter&quot;,%20keyCode:%2013,%20which:%2013,%20bubbles:%20true%20}));%20}%20},%20250);%20return%20true;%20}%20function%20mk(tag,%20styles,%20text)%20{%20const%20el%20=%20document.createElement(tag);%20if%20(styles)%20Object.assign(el.style,%20styles);%20if%20(text%20!==%20undefined)%20el.textContent%20=%20text;%20return%20el;%20}%20const%20panel%20=%20mk(&quot;div&quot;,%20{%20position:%20&quot;fixed&quot;,%20bottom:%20&quot;24px&quot;,%20left:%20&quot;24px&quot;,%20zIndex:%20&quot;2147483647&quot;,%20width:%20&quot;280px&quot;,%20background:%20&quot;%231e1f24&quot;,%20color:%20&quot;%23e3e3e3&quot;,%20border:%20&quot;1px%20solid%20%233c4043&quot;,%20borderRadius:%20&quot;16px&quot;,%20boxShadow:%20&quot;0%2010px%2030px%20rgba(0,0,0,0.45)&quot;,%20fontFamily:%20&quot;Segoe%20UI,%20Tahoma,%20Arial,%20sans-serif&quot;,%20direction:%20&quot;rtl&quot;,%20textAlign:%20&quot;right&quot;,%20fontSize:%20&quot;13px&quot;,%20overflow:%20&quot;hidden&quot;%20});%20panel.id%20=%20PANEL_ID;%20const%20header%20=%20mk(&quot;div&quot;,%20{%20display:%20&quot;flex&quot;,%20alignItems:%20&quot;center&quot;,%20justifyContent:%20&quot;space-between&quot;,%20gap:%20&quot;8px&quot;,%20padding:%20&quot;10px%2014px&quot;,%20background:%20&quot;%23282a2f&quot;,%20borderBottom:%20&quot;1px%20solid%20%233c4043&quot;,%20cursor:%20&quot;move&quot;,%20userSelect:%20&quot;none&quot;%20});%20const%20titleWrap%20=%20mk(&quot;div&quot;,%20{%20display:%20&quot;flex&quot;,%20alignItems:%20&quot;center&quot;,%20gap:%20&quot;8px&quot;,%20fontWeight:%20&quot;600&quot;,%20color:%20&quot;%23fff&quot;%20});%20const%20dot%20=%20mk(&quot;span&quot;,%20{%20width:%20&quot;9px&quot;,%20height:%20&quot;9px&quot;,%20borderRadius:%20&quot;50%25&quot;,%20background:%20&quot;%239aa0a6&quot;,%20display:%20&quot;inline-block&quot;%20});%20titleWrap.appendChild(dot);%20titleWrap.appendChild(mk(&quot;span&quot;,%20null,%20&quot;%D9%85%D9%8F%D9%83%D9%85%D9%90%D9%91%D9%84%20%D8%AC%D9%8A%D9%85%D9%8A%D9%86%D8%A7%D9%8A%20%D8%A7%D9%84%D8%AA%D9%84%D9%82%D8%A7%D8%A6%D9%8A&quot;));%20const%20btnGroup%20=%20mk(&quot;div&quot;,%20{%20display:%20&quot;flex&quot;,%20gap:%20&quot;4px&quot;%20});%20const%20minBtn%20=%20mk(&quot;button&quot;,%20{%20background:%20&quot;transparent&quot;,%20border:%20&quot;none&quot;,%20color:%20&quot;%23bdc1c6&quot;,%20fontSize:%20&quot;15px&quot;,%20cursor:%20&quot;pointer&quot;,%20padding:%20&quot;2px%206px&quot;%20},%20&quot;%E2%88%92&quot;);%20const%20closeBtn%20=%20mk(&quot;button&quot;,%20{%20background:%20&quot;transparent&quot;,%20border:%20&quot;none&quot;,%20color:%20&quot;%23bdc1c6&quot;,%20fontSize:%20&quot;15px&quot;,%20cursor:%20&quot;pointer&quot;,%20padding:%20&quot;2px%206px&quot;%20},%20&quot;%C3%97&quot;);%20btnGroup.appendChild(minBtn);%20btnGroup.appendChild(closeBtn);%20header.appendChild(titleWrap);%20header.appendChild(btnGroup);%20const%20body%20=%20mk(&quot;div&quot;,%20{%20padding:%20&quot;12px%2014px&quot;,%20display:%20&quot;flex&quot;,%20flexDirection:%20&quot;column&quot;,%20gap:%20&quot;10px&quot;%20});%20const%20inputStyle%20=%20{%20background:%20&quot;%23131314&quot;,%20color:%20&quot;%23e8eaed&quot;,%20border:%20&quot;1px%20solid%20%23444746&quot;,%20borderRadius:%20&quot;8px&quot;,%20padding:%20&quot;7px%209px&quot;,%20fontSize:%20&quot;12.5px&quot;,%20outline:%20&quot;none&quot;,%20width:%20&quot;100%25&quot;,%20boxSizing:%20&quot;border-box&quot;%20};%20function%20makeField(labelText,%20type,%20val,%20placeholder)%20{%20const%20wrap%20=%20mk(&quot;div&quot;,%20{%20display:%20&quot;flex&quot;,%20flexDirection:%20&quot;column&quot;,%20gap:%20&quot;4px&quot;,%20flex:%20&quot;1&quot;%20});%20wrap.appendChild(mk(&quot;label&quot;,%20{%20fontSize:%20&quot;11.5px&quot;,%20color:%20&quot;%23bdc1c6&quot;%20},%20labelText));%20const%20inp%20=%20mk(&quot;input&quot;,%20inputStyle);%20inp.type%20=%20type;%20inp.value%20=%20val;%20if%20(placeholder)%20inp.placeholder%20=%20placeholder;%20wrap.appendChild(inp);%20return%20{%20wrap,%20inp%20};%20}%20const%20fPrompt%20=%20makeField(&quot;%D8%B1%D8%B3%D8%A7%D9%84%D8%A9%20%D8%A7%D9%84%D8%A5%D9%83%D9%85%D8%A7%D9%84:&quot;,%20&quot;text&quot;,%20cfg.promptText,%20&quot;%D9%83%D9%85%D9%84&quot;);%20const%20row%20=%20mk(&quot;div&quot;,%20{%20display:%20&quot;flex&quot;,%20gap:%20&quot;8px&quot;%20});%20const%20fMax%20=%20makeField(&quot;%D8%A7%D9%84%D8%AD%D8%AF%20%D8%A7%D9%84%D8%A3%D9%82%D8%B5%D9%89%20(0=%E2%88%9E):&quot;,%20&quot;number&quot;,%20String(cfg.maxLoops),%20&quot;5&quot;);%20fMax.inp.min%20=%20&quot;0&quot;;%20const%20fDelay%20=%20makeField(&quot;%D8%A7%D9%84%D8%A7%D9%86%D8%AA%D8%B8%D8%A7%D8%B1%20(%D8%AB%D9%88%D8%A7%D9%86%D9%8A):&quot;,%20&quot;number&quot;,%20String(cfg.delaySeconds),%20&quot;3&quot;);%20fDelay.inp.min%20=%20&quot;1&quot;;%20row.appendChild(fMax.wrap);%20row.appendChild(fDelay.wrap);%20const%20fStop%20=%20makeField(&quot;%D9%83%D9%84%D9%85%D8%A9%20%D8%A7%D9%84%D8%AA%D9%88%D9%82%D9%81%20(%D8%A7%D8%AE%D8%AA%D9%8A%D8%A7%D8%B1%D9%8A):&quot;,%20&quot;text&quot;,%20cfg.stopKeyword,%20&quot;%D9%85%D8%AB%D8%A7%D9%84:%20%D8%AA%D9%85%20%D8%A7%D9%84%D8%A7%D9%86%D8%AA%D9%87%D8%A7%D8%A1&quot;);%20const%20statusBox%20=%20mk(&quot;div&quot;,%20{%20background:%20&quot;%23131314&quot;,%20border:%20&quot;1px%20solid%20%2333353a&quot;,%20borderRadius:%20&quot;8px&quot;,%20padding:%20&quot;8px%2010px&quot;,%20fontSize:%20&quot;12px&quot;,%20color:%20&quot;%23c4c7c5&quot;,%20display:%20&quot;flex&quot;,%20justifyContent:%20&quot;space-between&quot;,%20alignItems:%20&quot;center&quot;%20});%20const%20statusText%20=%20mk(&quot;span&quot;,%20null,%20&quot;%D9%85%D8%AA%D9%88%D9%82%D9%81&quot;);%20const%20counterText%20=%20mk(&quot;span&quot;,%20{%20fontWeight:%20&quot;700&quot;,%20color:%20&quot;%238ab4f8&quot;%20},%20&quot;&quot;);%20statusBox.appendChild(statusText);%20statusBox.appendChild(counterText);%20const%20actions%20=%20mk(&quot;div&quot;,%20{%20display:%20&quot;flex&quot;,%20gap:%20&quot;8px&quot;%20});%20const%20startBtn%20=%20mk(&quot;button&quot;,%20{%20flex:%20&quot;1&quot;,%20border:%20&quot;none&quot;,%20borderRadius:%20&quot;10px&quot;,%20padding:%20&quot;9px%2012px&quot;,%20fontSize:%20&quot;13px&quot;,%20fontWeight:%20&quot;600&quot;,%20cursor:%20&quot;pointer&quot;,%20background:%20&quot;%231a73e8&quot;,%20color:%20&quot;%23fff&quot;%20},%20&quot;%D8%AA%D8%B4%D8%BA%D9%8A%D9%84&quot;);%20const%20resetBtn%20=%20mk(&quot;button&quot;,%20{%20border:%20&quot;none&quot;,%20borderRadius:%20&quot;10px&quot;,%20padding:%20&quot;9px%2012px&quot;,%20fontSize:%20&quot;13px&quot;,%20fontWeight:%20&quot;600&quot;,%20cursor:%20&quot;pointer&quot;,%20background:%20&quot;%23303134&quot;,%20color:%20&quot;%23e8eaed&quot;%20},%20&quot;%D8%AA%D8%B5%D9%81%D9%8A%D8%B1&quot;);%20actions.appendChild(startBtn);%20actions.appendChild(resetBtn);%20body.appendChild(fPrompt.wrap);%20body.appendChild(row);%20body.appendChild(fStop.wrap);%20body.appendChild(statusBox);%20body.appendChild(actions);%20panel.appendChild(header);%20panel.appendChild(body);%20document.body.appendChild(panel);%20function%20setStatus(txt,%20mode)%20{%20statusText.textContent%20=%20txt;%20dot.style.background%20=%20mode%20===%20&quot;active&quot;%20?%20&quot;%2334a853&quot;%20:%20mode%20===%20&quot;busy&quot;%20?%20&quot;%23fbbc04&quot;%20:%20&quot;%239aa0a6&quot;;%20dot.style.boxShadow%20=%20mode%20===%20&quot;active&quot;%20?%20&quot;0%200%208px%20%2334a853&quot;%20:%20mode%20===%20&quot;busy&quot;%20?%20&quot;0%200%208px%20%23fbbc04&quot;%20:%20&quot;none&quot;;%20}%20function%20updateCounter()%20{%20const%20m%20=%20Number(cfg.maxLoops)%20||%200;%20counterText.textContent%20=%20m%20&gt;%200%20?%20sentCount%20+%20&quot;%20/%20&quot;%20+%20m%20:%20sentCount%20+%20&quot;%20/%20%E2%88%9E&quot;;%20}%20function%20syncInputs()%20{%20cfg.promptText%20=%20fPrompt.inp.value.trim()%20||%20&quot;%D9%83%D9%85%D9%84&quot;;%20cfg.maxLoops%20=%20Math.max(0,%20parseInt(fMax.inp.value,%2010)%20||%200);%20cfg.delaySeconds%20=%20Math.max(1,%20parseInt(fDelay.inp.value,%2010)%20||%203);%20cfg.stopKeyword%20=%20fStop.inp.value.trim();%20saveCfg();%20updateCounter();%20}%20function%20stop(reason)%20{%20isRunning%20=%20false;%20state%20=%20&quot;IDLE&quot;;%20if%20(timer)%20{%20clearInterval(timer);%20timer%20=%20null;%20}%20startBtn.textContent%20=%20&quot;%D8%AA%D8%B4%D8%BA%D9%8A%D9%84&quot;;%20startBtn.style.background%20=%20&quot;%231a73e8&quot;;%20setStatus(reason%20||%20&quot;%D9%85%D8%AA%D9%88%D9%82%D9%81&quot;,%20&quot;idle&quot;);%20}%20function%20tick()%20{%20if%20(!isRunning)%20return;%20const%20busy%20=%20isBusy();%20const%20cur%20=%20getLatestText();%20const%20now%20=%20Date.now();%20const%20delayMs%20=%20Math.max(1,%20Number(cfg.delaySeconds)%20||%203)%20*%201000;%20if%20(state%20===%20&quot;WAITING&quot;)%20{%20if%20(busy%20||%20(cur%20&amp;&amp;%20cur%20!==%20lastSnap))%20{%20state%20=%20&quot;GEN&quot;;%20lastSnap%20=%20cur;%20stableSince%20=%20now;%20setStatus(&quot;%D8%AC%D9%8A%D9%85%D9%8A%D9%86%D8%A7%D9%8A%20%D9%8A%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%A2%D9%86...&quot;,%20&quot;busy&quot;);%20}%20else%20if%20(now%20-%20waitStart%20&gt;%2015000)%20{%20state%20=%20&quot;GEN&quot;;%20stableSince%20=%20now;%20}%20return;%20}%20if%20(state%20===%20&quot;GEN&quot;)%20{%20if%20(busy%20||%20cur%20!==%20lastSnap)%20{%20lastSnap%20=%20cur;%20stableSince%20=%20now;%20setStatus(&quot;%D8%AC%D9%8A%D9%85%D9%8A%D9%86%D8%A7%D9%8A%20%D9%8A%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%A2%D9%86...&quot;,%20&quot;busy&quot;);%20return;%20}%20const%20elapsed%20=%20now%20-%20stableSince;%20if%20(elapsed%20&lt;%20delayMs)%20{%20const%20rem%20=%20Math.ceil((delayMs%20-%20elapsed)%20/%201000);%20setStatus(&quot;%D8%A7%D9%86%D8%AA%D9%87%D9%89%20%D8%A7%D9%84%D8%B1%D8%AF...%20%D8%A7%D9%84%D8%A5%D8%B1%D8%B3%D8%A7%D9%84%20%D8%AE%D9%84%D8%A7%D9%84%20&quot;%20+%20rem%20+%20&quot;%D8%AB&quot;,%20&quot;active&quot;);%20return;%20}%20const%20sw%20=%20(cfg.stopKeyword%20||%20&quot;&quot;).trim();%20if%20(sw%20&amp;&amp;%20cur.toLowerCase().includes(sw.toLowerCase()))%20{%20stop(&quot;%D8%AA%D9%85%20%D8%A7%D9%84%D8%A5%D9%8A%D9%82%D8%A7%D9%81%20(%D9%88%D9%8F%D8%AC%D8%AF%D8%AA%20%D9%83%D9%84%D9%85%D8%A9%20%D8%A7%D9%84%D8%AA%D9%88%D9%82%D9%81)&quot;);%20return;%20}%20const%20m%20=%20Number(cfg.maxLoops)%20||%200;%20if%20(m%20&gt;%200%20&amp;&amp;%20sentCount%20&gt;=%20m)%20{%20stop(&quot;%D8%A7%D9%83%D8%AA%D9%85%D9%84%20%D8%A7%D9%84%D8%AD%D8%AF%20%D8%A7%D9%84%D8%A3%D9%82%D8%B5%D9%89%20(&quot;%20+%20m%20+%20&quot;)&quot;);%20return;%20}%20if%20(sendContinue())%20{%20sentCount%20+=%201;%20updateCounter();%20lastSnap%20=%20cur;%20waitStart%20=%20now;%20state%20=%20&quot;WAITING&quot;;%20setStatus(&quot;%D8%AA%D9%85%20%D8%A7%D9%84%D8%A5%D8%B1%D8%B3%D8%A7%D9%84...%20%D9%81%D9%8A%20%D8%A7%D9%86%D8%AA%D8%B8%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B1%D8%AF&quot;,%20&quot;active&quot;);%20}%20}%20}%20function%20start()%20{%20syncInputs();%20isRunning%20=%20true;%20lastSnap%20=%20getLatestText();%20stableSince%20=%20Date.now();%20state%20=%20&quot;GEN&quot;;%20startBtn.textContent%20=%20&quot;%D8%A5%D9%8A%D9%82%D8%A7%D9%81&quot;;%20startBtn.style.background%20=%20&quot;%23d93025&quot;;%20setStatus(isBusy()%20?%20&quot;%D8%AC%D9%8A%D9%85%D9%8A%D9%86%D8%A7%D9%8A%20%D9%8A%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D8%A2%D9%86...&quot;%20:%20&quot;%D9%85%D9%8F%D9%81%D8%B9%D9%91%D9%84%20%E2%80%94%20%D9%8A%D8%B1%D8%A7%D9%82%D8%A8%20%D8%A7%D9%86%D8%AA%D9%87%D8%A7%D8%A1%20%D8%A7%D9%84%D8%B1%D8%AF&quot;,%20isBusy()%20?%20&quot;busy&quot;%20:%20&quot;active&quot;);%20if%20(timer)%20clearInterval(timer);%20timer%20=%20setInterval(tick,%20600);%20}%20startBtn.addEventListener(&quot;click&quot;,%20()%20=&gt;%20(isRunning%20?%20stop(&quot;%D9%85%D8%AA%D9%88%D9%82%D9%81&quot;)%20:%20start()));%20resetBtn.addEventListener(&quot;click&quot;,%20()%20=&gt;%20{%20sentCount%20=%200;%20updateCounter();%20});%20[fPrompt.inp,%20fMax.inp,%20fDelay.inp,%20fStop.inp].forEach((i)%20=&gt;%20i.addEventListener(&quot;change&quot;,%20syncInputs));%20let%20collapsed%20=%20false;%20minBtn.addEventListener(&quot;click&quot;,%20()%20=&gt;%20{%20collapsed%20=%20!collapsed;%20body.style.display%20=%20collapsed%20?%20&quot;none&quot;%20:%20&quot;flex&quot;;%20panel.style.width%20=%20collapsed%20?%20&quot;auto&quot;%20:%20&quot;280px&quot;;%20minBtn.textContent%20=%20collapsed%20?%20&quot;+&quot;%20:%20&quot;%E2%88%92&quot;;%20});%20closeBtn.addEventListener(&quot;click&quot;,%20()%20=&gt;%20{%20stop(&quot;%D9%85%D8%AA%D9%88%D9%82%D9%81&quot;);%20panel.remove();%20});%20let%20drag%20=%20false,%20ox%20=%200,%20oy%20=%200;%20header.addEventListener(&quot;mousedown&quot;,%20(e)%20=&gt;%20{%20if%20(e.target.closest(&quot;button&quot;))%20return;%20drag%20=%20true;%20const%20r%20=%20panel.getBoundingClientRect();%20ox%20=%20e.clientX%20-%20r.left;%20oy%20=%20e.clientY%20-%20r.top;%20panel.style.bottom%20=%20&quot;auto&quot;;%20panel.style.left%20=%20r.left%20+%20&quot;px&quot;;%20panel.style.top%20=%20r.top%20+%20&quot;px&quot;;%20});%20window.addEventListener(&quot;mousemove&quot;,%20(e)%20=&gt;%20{%20if%20(!drag)%20return;%20panel.style.left%20=%20Math.max(8,%20Math.min(window.innerWidth%20-%20panel.offsetWidth%20-%208,%20e.clientX%20-%20ox))%20+%20&quot;px&quot;;%20panel.style.top%20=%20Math.max(8,%20Math.min(window.innerHeight%20-%20panel.offsetHeight%20-%208,%20e.clientY%20-%20oy))%20+%20&quot;px&quot;;%20});%20window.addEventListener(&quot;mouseup&quot;,%20()%20=&gt;%20{%20drag%20=%20false;%20});%20updateCounter();%20})();">⚡ مُكمِّل جيميناي</a>
+      <div class="copy-row">
+        <button id="copy-btn" class="copy-btn" type="button">أو انسخ كود الزر لإضافته يدوياً</button>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li>أظهر شريط المفضلة في المتصفح بالضغط على <code>Ctrl + Shift + B</code>.</li>
+      <li>اسحب زر <strong>⚡ مُكمِّل جيميناي</strong> وأفلته في شريط المفضلة.</li>
+      <li>افتح محادثتك على <code>gemini.google.com</code> واضغط على الزر من المفضلة؛ هتظهرلك لوحة التحكم فوراً.</li>
+      <li>اضبط رسالة الإكمال، الحد الأقصى للمرات، ومهلة الانتظار، ثم اضغط <strong>تشغيل</strong>.</li>
+    </ol>
+
+    <div class="note">
+      تقدر ترفع الملف ده باسم <code>index.html</code> على أي مستودع في GitHub وتفعّل <strong>GitHub Pages</strong> (من Settings ← Pages)، عشان تفتحه من أي جهاز وتسحب الزر في ثوانٍ.
+    </div>
   </div>
-  <button id="go">حلّل</button>
-  <div id="status" role="status"></div>
-</div>
-<div id="out"></div>
-<details class="panel"><summary>المنهجية</summary>
-<p><b>تحويل التقييم إلى نسبة فوز:</b> Win% = 50 + 50 × (2 / (1 + e<sup>−0.00368208·cp</sup>) − 1)، وهي صيغة Lichess المنشورة.</p>
-<p><b>دقة الحركة:</b> Accuracy% = 103.1668 × e<sup>−0.04354 × (Win%قبل − Win%بعد)</sup> − 3.1669. دقة اللعبة = متوسط بين المتوسط الموزون بتقلب الوضع والمتوسط التوافقي، على نهج Lichess. الأرقام قريبة من chess.com لكن غير مطابقة لأن CAPS عندهم غير منشورة.</p>
-<p><b>تصنيف الحركات:</b> حدود خسارة النقاط المتوقعة المنشورة في chess.com: أقل من 0.02 ممتازة، 0.05 جيدة، 0.10 دقة ناقصة، 0.20 خطأ، وأكثر من ذلك Blunder. نستخدم نسبة الفوز الموحدة (غير مرتبطة بتصنيف اللاعب).</p>
-<p><b>Brilliant و Great:</b> chess.com لا تنشر القيم الدقيقة، فهذه تعريفات تقريبية خاصة بالتطبيق. Brilliant: حركة أفضل أو قريبة من الأفضل (خسارة &lt; 0.02) فيها تضحية بمادة صافية لا تقل عن بيدقين بعد تسلسل الأخذ والاسترداد، واللاعب ليس رابحاً أصلاً (&lt; 85%) وليس خاسراً بعدها (&gt; 40%). Great: الحركة الأفضل وبينها وبين ثاني أفضل حركة فرق لا يقل عن 15 نقطة Win%. لا يوجد كشف لحركات الكتاب (Book).</p>
-<p><b>ريتينج الأداء (Performance Rating):</b> متوسط تصنيف الخصوم + 400 × log<sub>10</sub>(p / (1 − p))، حيث p نسبة النقاط مقيدة بين 0.01 و0.99 (سقف يقارب ±800 في جدول FIDE). الهامش ± فاصل ثقة تقريبي 95% من التوزيع الثنائي، وهو كبير مع عدد ألعاب قليل. يُحسب لتحليل الحساب فقط وبشرط وجود تصنيفات الجميع في الـ PGN. لا نقدّر ريتينج من حركات لعبة واحدة لأن العلاقة بين ACPL والتصنيف تعتمد على المحرك والبيانات وتحتاج نموذجاً مضبوطاً على بيانات ضخمة (مثل نهج Regan).</p>
-<p><b>القيود:</b> التحليل بمحرك asm.js داخل المتصفح، فالعمق محدود مقارنة بخوادم chess.com. الأعماق الأعلى أبطأ.</p>
-</details>
-</main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-<script>
-const $=id=>document.getElementById(id);
-const SF_URL="https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js";
-const CLS=[["brilliant","Brilliant","var(--brilliant)"],["great","Great","var(--great)"],["best","Best","var(--best)"],["excellent","Excellent","var(--best)"],["good","Good","var(--good)"],["inacc","Inaccuracy","var(--inacc)"],["mistake","Mistake","var(--mistake)"],["blunder","Blunder","var(--blunder)"]];
-const status=t=>$("status").textContent=t;
-let sf=null;
 
-/* ---------- engine ---------- */
-async function initEngine(){
-  if(sf)return;
-  const code=await (await fetch(SF_URL)).text();
-  sf=new Worker(URL.createObjectURL(new Blob([code],{type:"application/javascript"})));
-  await send("uci","uciok");
-  sf.postMessage("setoption name MultiPV value 2");
-  await send("isready","readyok");
-}
-function send(cmd,until){return new Promise(r=>{const h=e=>{if(String(e.data).startsWith(until)){sf.removeEventListener("message",h);r()}};sf.addEventListener("message",h);sf.postMessage(cmd)})}
-// returns {cp, cp2, best} from the side-to-move's view
-function search(fen,depth){return new Promise(res=>{
-  const lines={};
-  const h=e=>{const s=String(e.data);
-    if(s.startsWith("info")&&s.includes(" score ")&&s.includes(" pv ")){
-      const k=+((s.match(/multipv (\d+)/)||[0,1])[1]);
-      const m=s.match(/score (cp|mate) (-?\d+)/);if(!m)return;
-      let v=+m[2];if(m[1]=="mate")v=v>0?1000:-1000;
-      lines[k]={cp:Math.max(-1000,Math.min(1000,v)),mv:s.split(" pv ")[1].split(" ")[0]};
-    }
-    if(s.startsWith("bestmove")){sf.removeEventListener("message",h);
-      res({cp:lines[1]?lines[1].cp:0,cp2:lines[2]?lines[2].cp:null,best:lines[1]?lines[1].mv:null});}
-  };
-  sf.addEventListener("message",h);
-  sf.postMessage("position fen "+fen);sf.postMessage("go depth "+depth);
-})}
-
-/* ---------- maths ---------- */
-const W=cp=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
-const moveAcc=d=>Math.min(100,Math.max(0,103.1668*Math.exp(-0.04354*Math.max(0,d))-3.1669));
-const VAL={p:1,n:3,b:3,r:5,q:9};
-function mat(g,col){let s=0;for(const row of g.board())for(const c of row)if(c&&c.type!="k")s+=(c.color==col?1:-1)*VAL[c.type];return s}
-// net material change for the mover after: move, opponent's worst capture, mover's best reply
-function sacrifice(fen,mv){
-  const g=new Chess(fen),me=g.turn(),m0=mat(g,me);
-  const played=g.move({from:mv.from,to:mv.to,promotion:mv.promotion});if(!played||mv.promotion)return false;
-  const caps=g.moves({verbose:true}).filter(x=>x.captured);
-  if(!caps.length)return false;
-  let worst=Infinity;
-  for(const c of caps){g.move(c);
-    let best=mat(g,me);
-    for(const r of g.moves({verbose:true})){g.move(r);best=Math.max(best,mat(g,me));g.undo()}
-    worst=Math.min(worst,best);g.undo();}
-  return worst-m0<=-2;
-}
-function stdev(a){const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)}
-function gameAcc(items,wins){
-  // volatility-weighted mean + harmonic mean (Lichess approach)
-  if(!items.length)return 0;
-  const win=Math.max(2,Math.min(8,Math.floor(wins.length/10)));
-  let sw=0,s=0,inv=0;
-  for(const it of items){
-    const w=Math.max(.5,Math.min(12,stdev(wins.slice(it.i,it.i+win+1))||.5));
-    sw+=w;s+=w*it.acc;inv+=1/Math.max(it.acc,.1);
-  }
-  return (s/sw+items.length/inv)/2;
-}
-
-/* ---------- analysis of one game ---------- */
-async function analyze(pgn,depth,label){
-  const g=new Chess();
-  if(!g.load_pgn(pgn))throw new Error("تعذر قراءة الـ PGN");
-  const hdr=g.header(),hist=g.history({verbose:true});
-  const rep=new Chess(),fens=[rep.fen()];
-  for(const m of hist){rep.move(m.san);fens.push(rep.fen())}
-  const ev=[];
-  for(let i=0;i<fens.length;i++){
-    status(`${label}تحليل الوضع ${i+1} من ${fens.length}`);
-    const c=new Chess(fens[i]);
-    let r;
-    if(c.in_checkmate())r={cp:-1000,cp2:null,best:null};
-    else if(c.in_draw()||c.game_over())r={cp:0,cp2:null,best:null};
-    else r=await search(fens[i],depth);
-    const sgn=c.turn()=="w"?1:-1;
-    ev.push({cp:sgn*r.cp,cp2:r.cp2==null?null:sgn*r.cp2,best:r.best});
-  }
-  const per={w:{items:[],cls:{},cpl:[]},b:{items:[],cls:{},cpl:[]}};
-  const wins=ev.map(e=>W(e.cp)),notable=[],moves=[];
-  hist.forEach((m,i)=>{
-    const sgn=m.color=="w"?1:-1,p=per[m.color];
-    const before=sgn*ev[i].cp,after=sgn*ev[i+1].cp;
-    const wb=W(before),wa=W(after),diff=wb-wa,loss=Math.max(0,diff)/100;
-    const uci=m.from+m.to+(m.promotion||"");
-    let c;
-    if(loss<0.02){
-      c=uci==ev[i].best?"best":"excellent";
-      if(uci==ev[i].best&&ev[i].cp2!=null&&wb-W(sgn*ev[i].cp2)>=15&&wb<92)c="great";
-      if(wb<85&&wa>40&&sacrifice(fens[i],m))c="brilliant";
-    }else c=loss<.05?"good":loss<.10?"inacc":loss<.20?"mistake":"blunder";
-    p.cls[c]=(p.cls[c]||0)+1;moves.push({san:m.san,from:m.from,to:m.to,c});
-    p.items.push({i,acc:moveAcc(diff)});
-    p.cpl.push(Math.max(0,before-after));
-    if(["brilliant","great","blunder"].includes(c))notable.push({n:Math.floor(i/2)+1,col:m.color,san:m.san,c});
-  });
-  const fin=k=>({acc:gameAcc(per[k].items,wins),acpl:per[k].cpl.length?per[k].cpl.reduce((a,b)=>a+b,0)/per[k].cpl.length:0,cls:per[k].cls});
-  return{hdr,w:fin("w"),b:fin("b"),wins,notable,moves,fens,url:label};
-}
-
-/* ---------- chess.com ---------- */
-async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error("فشل الطلب ("+r.status+") "+u);return r.json()}
-async function userGames(u,n){
-  const arc=(await jget(`https://api.chess.com/pub/player/${u}/games/archives`)).archives.reverse(),out=[];
-  for(const a of arc){
-    const gs=(await jget(a)).games.filter(x=>x.rules=="chess"&&x.pgn).reverse();
-    out.push(...gs);if(out.length>=n)break;
-  }
-  if(!out.length)throw new Error("لا توجد ألعاب لهذا المستخدم");
-  return out.slice(0,n);
-}
-async function gameById(id,u){
-  const arc=(await jget(`https://api.chess.com/pub/player/${u}/games/archives`)).archives.reverse().slice(0,18);
-  for(const a of arc){const g=(await jget(a)).games.find(x=>x.url&&x.url.endsWith("/"+id));if(g)return g}
-  throw new Error("لم أجد اللعبة ضمن آخر 18 شهراً لهذا المستخدم");
-}
-
-/* ---------- UI ---------- */
-function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
-function graph(wins){
-  const n=wins.length-1||1,pts=wins.map((v,i)=>`${(i/n*600).toFixed(1)},${(100-v).toFixed(1)}`).join(" ");
-  return `<svg class="graph" viewBox="0 0 600 100" preserveAspectRatio="none" role="img" aria-label="منحنى التقييم">
-  <line x1="0" y1="50" x2="600" y2="50" stroke="var(--line)" stroke-dasharray="3 3"/>
-  <polygon points="0,100 ${pts} 600,100" fill="var(--acc)" opacity=".18"/>
-  <polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
-  <div class="mute">الأعلى = أفضل للأبيض، الأسفل = أفضل للأسود</div>`;
-}
-function gameCard(r,gi){
-  const rows=CLS.map(([k,name,col])=>`<tr><td><span class="dot" style="background:${col}"></span>${name}</td><td>${r.w.cls[k]||0}</td><td>${r.b.cls[k]||0}</td></tr>`).join("");
-  const nt=r.notable.map(x=>{const col=CLS.find(c=>c[0]==x.c)[2];return`<div class="notable"><span class="tag" style="color:${col}">${x.c}</span>${x.n}${x.col=="w"?".":"..."} ${esc(x.san)}</div>`}).join("")||'<div class="mute">لا توجد حركات لافتة.</div>';
-  return`<div class="card"><div class="players">
-  <div class="pl"><span class="mute">الأبيض</span><b>${esc(r.hdr.White||"?")} ${esc(r.hdr.WhiteElo||"")}</b><div class="big">${r.w.acc.toFixed(1)}%</div><span class="mute">ACPL ${r.w.acpl.toFixed(0)}</span></div>
-  <div class="pl"><span class="mute">الأسود</span><b>${esc(r.hdr.Black||"?")} ${esc(r.hdr.BlackElo||"")}</b><div class="big">${r.b.acc.toFixed(1)}%</div><span class="mute">ACPL ${r.b.acpl.toFixed(0)}</span></div></div>
-  ${graph(r.wins)}${viewer(r,gi)}<div class="scroll"><table><tr><th>التصنيف</th><th>الأبيض</th><th>الأسود</th></tr>${rows}</table></div>
-  <details><summary>الحركات اللافتة</summary>${nt}</details></div>`;
-}
-const GL={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
-function boardHTML(fen,mv){
-  let h="";const hl=mv?[mv.from,mv.to]:[];
-  fen.split(" ")[0].split("/").forEach((row,ri)=>{let f=0;
-    const sq=ch=>{const nm="abcdefgh"[f]+(8-ri);const cl="sq "+((f+ri)%2?"d":"l")+(hl.includes(nm)?" hl":"")+(ch?(ch==ch.toUpperCase()?" pw":" pb"):"");f++;return`<div class="${cl}">${ch?GL[ch]+"\uFE0E":""}</div>`};
-    for(const ch of row){if(/\d/.test(ch))for(let k=0;k<+ch;k++)h+=sq();else h+=sq(ch)}});
-  return h;
-}
-function viewer(r,gi){
-  const show=["brilliant","great","inacc","mistake","blunder"];
-  const ml=r.moves.map((m,i)=>{const c=CLS.find(x=>x[0]==m.c);
-    return(i%2==0?`<span class="num">${i/2+1}.</span>`:"")+`<button class="mv" data-g="${gi}" data-i="${i}">${esc(m.san)}${show.includes(m.c)?`<span class="dot" style="background:${c[2]};margin:0 5px 0 0;width:8px;height:8px"></span>`:""}</button>`}).join("");
-  return`<div class="viewer"><div><div class="bd" id="bd${gi}"></div><div class="nav"><button class="mv" data-g="${gi}" data-d="-1">السابق</button><button class="mv" data-g="${gi}" data-d="1">التالي</button><span class="mute" id="ev${gi}"></span></div></div><div class="ml">${ml}</div></div>`;
-}
-function setPly(g,i){
-  const r=R[g];i=Math.max(-1,Math.min(r.moves.length-1,i));r.ply=i;
-  $("bd"+g).innerHTML=boardHTML(r.fens[i+1],i>=0?r.moves[i]:null);
-  $("ev"+g).textContent="تقييم الأبيض: "+r.wins[i+1].toFixed(0)+"%";
-  document.querySelectorAll(`.mv[data-g="${g}"][data-i]`).forEach(b=>b.classList.toggle("on",+b.dataset.i==i));
-}
-$("out").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;const g=+b.dataset.g;setPly(g,b.dataset.d?R[g].ply+ +b.dataset.d:+b.dataset.i)});
-let R=[];
-function summary(res,user){
-  const wasW=res.map(r=>(r.hdr.White||"").toLowerCase()==user.toLowerCase());
-  const mine=res.map((r,i)=>wasW[i]?r.w:r.b);
-  const wl={W:0,D:0,L:0};res.forEach((r,i)=>{const R=r.hdr.Result;wl[R=="1-0"||R=="0-1"?((R=="1-0")==wasW[i]?"W":"L"):"D"]++});
-  const els=res.map((r,i)=>({me:+(wasW[i]?r.hdr.WhiteElo:r.hdr.BlackElo),op:+(wasW[i]?r.hdr.BlackElo:r.hdr.WhiteElo)})).filter(x=>x.me>0&&x.op>0);
-  let perfHTML="";
-  if(els.length>=3&&els.length==res.length){
-    const n=res.length,S=wl.W+wl.D/2,p=Math.min(.99,Math.max(.01,S/n));
-    const avgOp=els.reduce((a,x)=>a+x.op,0)/n,perf=avgOp+400*Math.log10(p/(1-p));
-    const se=173.7*Math.sqrt(p*(1-p)/n)/(p*(1-p)),exp=els.reduce((a,x)=>a+1/(1+10**((x.op-x.me)/400)),0);
-    perfHTML=`<div><div class="big" style="font-size:1.6rem">${Math.round(perf)} ±${Math.round(1.96*se)}</div><span class="mute">ريتينج الأداء — متوسط الخصوم ${Math.round(avgOp)}، نتيجتك ${S} من ${n}، المتوقعة ${exp.toFixed(1)}</span></div>`;
-  }
-  const colAcc=c=>{const a=mine.filter((x,i)=>wasW[i]==c);return a.length?(a.reduce((t,x)=>t+x.acc,0)/a.length).toFixed(1)+"%":"—"};
-  const avg=f=>mine.reduce((a,x)=>a+f(x),0)/mine.length;
-  const tot={};mine.forEach(x=>{for(const k in x.cls)tot[k]=(tot[k]||0)+x.cls[k]});
-  const chips=CLS.map(([k,n,c])=>`<span style="margin-inline-end:14px"><span class="dot" style="background:${c}"></span>${n} <b>${tot[k]||0}</b></span>`).join("");
-  return`<div class="card"><b style="direction:ltr;display:inline-block">${esc(user)}</b> <span class="mute">— ملخص ${res.length} لعبة</span>
-  <div class="row" style="align-items:flex-end"><div><div class="big">${avg(x=>x.acc).toFixed(1)}%</div><span class="mute">متوسط الدقة</span></div>
-  <div><div class="big">${avg(x=>x.acpl).toFixed(0)}</div><span class="mute">متوسط ACPL</span></div>
-  <div><div class="big">${wl.W}-${wl.D}-${wl.L}</div><span class="mute">فوز-تعادل-خسارة</span></div>
-  <div><div class="big" style="font-size:1.6rem">${colAcc(true)} / ${colAcc(false)}</div><span class="mute">الدقة بالأبيض / بالأسود</span></div>${perfHTML}</div>
-  <div style="margin-top:12px;line-height:2.1">${chips}</div></div>`;
-}
-
-$("go").onclick=async()=>{
-  const btn=$("go"),raw=$("inp").value.trim(),depth=+$("dep").value,n=+$("cnt").value;
-  let user=$("usr").value.trim();
-  if(!raw){status("الصق رابطاً أو PGN أولاً.");return}
-  btn.disabled=true;$("out").innerHTML="";
-  try{
-    status("تحميل المحرك...");await initEngine();
-    let games=[],sum=null;
-    if(/\[Event |^\s*1\./m.test(raw)){games=[{pgn:raw}]}
-    else{
-      const gm=raw.match(/chess\.com\/(?:game\/(?:live|daily)|live\/game|daily\/game)\/(\d+)/);
-      const um=raw.match(/chess\.com\/(?:member|\w\w\/member)\/([\w-]+)/)||(!raw.includes("/")?[0,raw]:null);
-      if(gm){
-        if(!user){try{const d=await jget("https://www.chess.com/callback/live/game/"+gm[1]);user=d.players.top.username}catch(e){}}
-        if(!user)throw new Error("اكتب اسم المستخدم في الخانة المخصصة ليتم العثور على اللعبة.");
-        status("البحث عن اللعبة...");games=[await gameById(gm[1],user.toLowerCase())];
-      }else if(um){user=um[1];status("جلب الألعاب...");games=await userGames(user.toLowerCase(),n);sum=user}
-      else throw new Error("لم أتعرف على المدخل. استخدم رابط حساب أو لعبة من chess.com أو PGN.");
-    }
-    const res=[];
-    for(let i=0;i<games.length;i++){
-      const r=await analyze(games[i].pgn,depth,games.length>1?`لعبة ${i+1}/${games.length} — `:"");
-      res.push(r);
-      $("out").innerHTML=(sum?summary(res,sum):"")+res.map(gameCard).join("");
-      R=res;res.forEach((x,k)=>setPly(k,x.ply==null?-1:x.ply));
-    }
-    status("تم.");
-  }catch(e){status("");$("out").innerHTML=`<div class="card err">${esc(e.message)}</div>`}
-  btn.disabled=false;
-};
-</script>
+  <script>
+    document.getElementById("copy-btn").addEventListener("click", async () => {
+      const href = document.getElementById("bm-link").getAttribute("href");
+      try {
+        await navigator.clipboard.writeText(href);
+        const btn = document.getElementById("copy-btn");
+        btn.textContent = "✓ تم النسخ! أضف Bookmark جديد والصق الكود في خانة URL";
+        setTimeout(() => {
+          btn.textContent = "أو انسخ كود الزر لإضافته يدوياً";
+        }, 3500);
+      } catch (_) {
+        alert("انسخ الرابط من الزر بالضغط عليه كليك يمين ثم Copy link address");
+      }
+    });
+  </script>
 </body>
 </html>
