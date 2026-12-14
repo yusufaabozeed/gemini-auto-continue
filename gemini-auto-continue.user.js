@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         مُكمِّل جيميناي التلقائي v5 (Auto-Continue + Auto-Reload)
+// @name         مُكمِّل جيميناي التلقائي v6 (Auto-Continue + Auto-Reload + WakeLock)
 // @namespace    https://github.com/yusufaabozeed/gemini-auto-continue
-// @version      5.0.0
-// @description  يراقب حالة جيميناي والـ subagents ويبعت "كمل" تلقائياً، ولو جيميناي علّق يعمل Reload للصفحة ويرجع يفتح ويكمّل لوحده.
+// @version      6.0.0
+// @description  يراقب حالة جيميناي والـ subagents ويبعت "كمل" تلقائياً، ويعمل Reload عند التعليق، ويمنع الشاشة والجهاز من النوم (Wake Lock) طول ما هو شغال.
 // @author       yusufaabozeed
 // @match        https://gemini.google.com/*
 // @grant        none
@@ -23,6 +23,7 @@
     maxLoops: 5,
     hangMinutes: 5,
     stopKeyword: "",
+    keepAwake: true,
     collapsed: false
   };
   try {
@@ -55,6 +56,7 @@
   let safetyInterval = null;
   let lastStatusText = "";
   let lastStatusMode = "";
+  let wakeLockSentinel = null;
 
   function saveCfg() {
     try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
@@ -64,6 +66,39 @@
     Object.assign(runtime, patch);
     try { localStorage.setItem(STATE_KEY, JSON.stringify(runtime)); } catch (_) {}
   }
+
+  // --- Screen Wake Lock (prevents display & idle sleep while tab is visible) ---
+  async function acquireWakeLock() {
+    if (!cfg.keepAwake || !("wakeLock" in navigator)) {
+      updateWakeBadge();
+      return;
+    }
+    try {
+      if (wakeLockSentinel && !wakeLockSentinel.released) return;
+      wakeLockSentinel = await navigator.wakeLock.request("screen");
+      wakeLockSentinel.addEventListener("release", () => {
+        wakeLockSentinel = null;
+        updateWakeBadge();
+      });
+    } catch (_) {
+      wakeLockSentinel = null;
+    }
+    updateWakeBadge();
+  }
+
+  async function releaseWakeLock() {
+    if (wakeLockSentinel) {
+      try { await wakeLockSentinel.release(); } catch (_) {}
+      wakeLockSentinel = null;
+    }
+    updateWakeBadge();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && isRunning && cfg.keepAwake) {
+      acquireWakeLock();
+    }
+  });
 
   function isVisible(el) {
     if (!el || !el.isConnected) return false;
@@ -368,7 +403,7 @@
     bottom: "24px",
     left: "24px",
     zIndex: "2147483647",
-    width: "295px",
+    width: "300px",
     background: "#1e1f24",
     color: "#e3e3e3",
     border: "1px solid #3c4043",
@@ -397,7 +432,7 @@
   const titleWrap = mk("div", { display: "flex", alignItems: "center", gap: "8px", fontWeight: "600", color: "#fff" });
   const dot = mk("span", { width: "9px", height: "9px", borderRadius: "50%", background: "#9aa0a6", display: "inline-block" });
   titleWrap.appendChild(dot);
-  titleWrap.appendChild(mk("span", null, "مُكمِّل جيميناي v5"));
+  titleWrap.appendChild(mk("span", null, "مُكمِّل جيميناي v6"));
 
   const btnGroup = mk("div", { display: "flex", gap: "4px" });
   const minBtn = mk("button", { background: "transparent", border: "none", color: "#bdc1c6", fontSize: "15px", cursor: "pointer", padding: "2px 6px" }, cfg.collapsed ? "+" : "−");
@@ -442,11 +477,48 @@
   const row = mk("div", { display: "flex", gap: "8px" });
   const fMax = makeField("الحد الأقصى (0=∞):", "number", String(cfg.maxLoops), "5");
   fMax.inp.min = "0";
-  const fHang = makeField("ريلود عند التعليق (دقائق، 0=إلغاء):", "number", String(cfg.hangMinutes), "5");
+  const fHang = makeField("ريلود عند التعليق (دقائق):", "number", String(cfg.hangMinutes), "5");
   fHang.inp.min = "0";
   row.appendChild(fMax.wrap);
   row.appendChild(fHang.wrap);
   const fStop = makeField("كلمة التوقف (اختياري):", "text", cfg.stopKeyword, "مثال: تم الانتهاء");
+
+  // Keep Awake toggle row
+  const wakeRow = mk("label", {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "8px",
+    background: "#131314",
+    border: "1px solid #33353a",
+    borderRadius: "8px",
+    padding: "7px 10px",
+    fontSize: "12px",
+    color: "#e8eaed",
+    cursor: "pointer"
+  });
+  const wakeLeft = mk("span", { display: "flex", alignItems: "center", gap: "6px" });
+  const wakeCb = document.createElement("input");
+  wakeCb.type = "checkbox";
+  wakeCb.checked = Boolean(cfg.keepAwake);
+  wakeLeft.appendChild(wakeCb);
+  wakeLeft.appendChild(mk("span", null, "منع نوم الشاشة (Wake Lock)"));
+  const wakeBadge = mk("span", { fontSize: "11px", color: "#9aa0a6" }, "غير نشط");
+  wakeRow.appendChild(wakeLeft);
+  wakeRow.appendChild(wakeBadge);
+
+  function updateWakeBadge() {
+    if (wakeLockSentinel && !wakeLockSentinel.released) {
+      wakeBadge.textContent = "☕ نشط";
+      wakeBadge.style.color = "#81c995";
+    } else if (!("wakeLock" in navigator)) {
+      wakeBadge.textContent = "غير مدعوم";
+      wakeBadge.style.color = "#f28b82";
+    } else {
+      wakeBadge.textContent = "غير نشط";
+      wakeBadge.style.color = "#9aa0a6";
+    }
+  }
 
   const statusBox = mk("div", {
     background: "#131314",
@@ -493,6 +565,7 @@
   body.appendChild(fPrompt.wrap);
   body.appendChild(row);
   body.appendChild(fStop.wrap);
+  body.appendChild(wakeRow);
   body.appendChild(statusBox);
   body.appendChild(actions);
 
@@ -522,8 +595,13 @@
     cfg.maxLoops = Math.max(0, parseInt(fMax.inp.value, 10) || 0);
     cfg.hangMinutes = Math.max(0, parseInt(fHang.inp.value, 10) || 0);
     cfg.stopKeyword = fStop.inp.value.trim();
+    cfg.keepAwake = Boolean(wakeCb.checked);
     saveCfg();
     updateCounter();
+    if (isRunning) {
+      if (cfg.keepAwake) acquireWakeLock();
+      else releaseWakeLock();
+    }
   }
 
   function clearTimers() {
@@ -538,6 +616,7 @@
     clearTimers();
     if (domObserver) { domObserver.disconnect(); domObserver = null; }
     if (safetyInterval) { clearInterval(safetyInterval); safetyInterval = null; }
+    releaseWakeLock();
     saveRuntime({ autoResume: false, consecutiveReloads: 0 });
     startBtn.textContent = "تشغيل";
     startBtn.style.background = "#1a73e8";
@@ -590,13 +669,11 @@
     const work = getWorkState();
     updateActivitySignature(work);
 
-    // 1. Check for explicit Gemini error banner -> reload & auto-resume
     if (hasGeminiErrorBanner()) {
       triggerAutoReload("تم رصد خطأ في جيميناي");
       return;
     }
 
-    // 2. Check for frozen/hung Gemini (no response/subagent progress for hangMinutes)
     const hangMs = (Number(cfg.hangMinutes) || 0) * 60 * 1000;
     if (hangMs > 0 && (state === "WORKING" || state === "WAITING_START")) {
       if (Date.now() - lastActivityAt >= hangMs) {
@@ -658,6 +735,7 @@
     lastActivitySig = "";
     clearTimers();
 
+    if (cfg.keepAwake) acquireWakeLock();
     saveRuntime({ autoResume: true, sentCount, targetUrl: location.href });
     startBtn.textContent = "إيقاف";
     startBtn.style.background = "#d93025";
@@ -668,7 +746,6 @@
       if (work.type === "subagents") wasSubagentsRunning = true;
       setStatus(work.label, "busy");
     } else if (fromAutoResume) {
-      // After auto-reload, wait 3s for Gemini SPA to finish rendering before deciding to send
       state = "WORKING";
       setStatus("تمت إعادة التحميل — جاري فحص الحالة...", "active");
       finishDebounceTimer = setTimeout(() => {
@@ -718,7 +795,7 @@
     saveRuntime({ sentCount: 0, consecutiveReloads: 0 });
     updateCounter();
   });
-  [fPrompt.inp, fMax.inp, fHang.inp, fStop.inp].forEach((i) => i.addEventListener("change", syncInputs));
+  [fPrompt.inp, fMax.inp, fHang.inp, fStop.inp, wakeCb].forEach((i) => i.addEventListener("change", syncInputs));
 
   let collapsed = Boolean(cfg.collapsed);
   minBtn.addEventListener("click", (e) => {
@@ -727,7 +804,7 @@
     cfg.collapsed = collapsed;
     saveCfg();
     body.style.display = collapsed ? "none" : "flex";
-    panel.style.width = collapsed ? "auto" : "295px";
+    panel.style.width = collapsed ? "auto" : "300px";
     minBtn.textContent = collapsed ? "+" : "−";
   });
 
@@ -756,8 +833,8 @@
   window.addEventListener("mouseup", () => { drag = false; });
 
   updateCounter();
+  updateWakeBadge();
 
-  // Auto-resume seamlessly after an auto-reload!
   if (runtime.autoResume) {
     setTimeout(() => {
       if (!isRunning) start(true);
